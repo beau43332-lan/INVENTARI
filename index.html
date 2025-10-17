@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Ralip - Por Secciones</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .book-card {
+            transition: all 0.3s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .section-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .bestseller-badge {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+        }
+        .highlight-result {
+            border: 2px solid #4f46e5;
+            box-shadow: 0 0 20px rgba(79, 70, 229, 0.3);
+        }
+        .search-highlight {
+            background-color: #fef3c7;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Header -->
+    <header class="section-gradient text-white shadow-2xl">
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            <div class="text-center">
+                <div class="flex justify-center mb-4">
+                    <div class="bg-white bg-opacity-20 p-4 rounded-full">
+                        <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="text-4xl font-bold mb-2">Catálogo de Ralip</h1>
+                <p class="text-xl opacity-90">Los Más Vendidos por Sección</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Buscador -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 py-6">
+            <div class="relative max-w-2xl mx-auto">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <input 
+                    type="text" 
+                    id="buscador" 
+                    placeholder="Buscar libros por título, autor o categoría..." 
+                    class="block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-xl leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-lg"
+                    onkeyup="buscarLibros()"
+                >
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                    <button onclick="limpiarBusqueda()" id="limpiar-btn" class="text-gray-400 hover:text-gray-600 hidden">
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Resultados de búsqueda -->
+            <div id="resultados-busqueda" class="mt-4 hidden">
+                <div class="text-sm text-gray-600 mb-3">
+                    <span id="contador-resultados"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navegación por Secciones -->
+    <nav class="bg-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex overflow-x-auto py-4 space-x-8">
+                <button onclick="mostrarSeccion('novelas')" class="section-btn whitespace-nowrap px-4 py-2 rounded-full font-medium transition-all duration-300 bg-indigo-600 text-white">
+                    📚 Novelas
+                </button>
+                <button onclick="mostrarSeccion('desarrollo')" class="section-btn whitespace-nowrap px-4 py-2 rounded-full font-medium transition-all duration-300 text-gray-600 hover:bg-gray-100">
+                    🌱 Desarrollo Personal
+                </button>
+                <button onclick="mostrarSeccion('finanzas')" class="section-btn whitespace-nowrap px-4 py-2 rounded-full font-medium transition-all duration-300 text-gray-600 hover:bg-gray-100">
+                    💰 Finanzas
+                </button>
+                <button onclick="mostrarSeccion('negocios')" class="section-btn whitespace-nowrap px-4 py-2 rounded-full font-medium transition-all duration-300 text-gray-600 hover:bg-gray-100">
+                    💼 Negocios
+                </button>
+                <button onclick="mostrarSeccion('civil')" class="section-btn whitespace-nowrap px-4 py-2 rounded-full font-medium transition-all duration-300 text-gray-600 hover:bg-gray-100">
+                    ⚖️ Derecho
+                </button>
+                <button onclick="mostrarSeccion('medicina')" class="section-btn whitespace-nowrap px-4 py-2 rounded-full font-medium transition-all duration-300 text-gray-600 hover:bg-gray-100">
+                    🏥 Medicina
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Sección Novelas -->
+        <section id="seccion-novelas" class="section-content">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">📚 Novelas Más Vendidas</h2>
+                <p class="text-gray-600">Los clásicos y bestsellers que no puedes perderte</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Libro 1 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-purple-500 to-indigo-600" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#grad1)"/>
+                            <text x="100" y="140" text-anchor="middle" fill="white" font-size="12" font-weight="bold">NACIDA EN</text>
+                            <text x="100" y="160" text-anchor="middle" fill="white" font-size="12" font-weight="bold">1982</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Varios Autores</text>
+                            <defs>
+                                <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#8b5cf6"/>
+                                    <stop offset="100%" style="stop-color:#4f46e5"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #1 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Nacida en 1982</h3>
+                        <p class="text-gray-600 text-sm mb-3">Varios Autores</p>
+                        <p class="text-gray-500 text-sm mb-4">Una colección de historias de una generación única...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 50</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 2 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-red-600 to-red-800" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#grad2)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">CADÁVER</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">EXQUISITO</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Agustina Bazterrica</text>
+                            <defs>
+                                <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#dc2626"/>
+                                    <stop offset="100%" style="stop-color:#991b1b"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #2 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Cadáver Exquisito</h3>
+                        <p class="text-gray-600 text-sm mb-3">Agustina Bazterrica</p>
+                        <p class="text-gray-500 text-sm mb-4">Una distopía perturbadora sobre el consumo humano...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 45</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Desarrollo Personal -->
+        <section id="seccion-desarrollo" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">🌱 Desarrollo Personal</h2>
+                <p class="text-gray-600">Transforma tu vida con estos libros inspiradores</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Libro 1 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-blue-500 to-indigo-600" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradDev1)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">CÉNTRATE</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">DE NEWPORT</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Cal Newport</text>
+                            <defs>
+                                <linearGradient id="gradDev1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#3b82f6"/>
+                                    <stop offset="100%" style="stop-color:#4f46e5"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #1 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Céntrate de Newport</h3>
+                        <p class="text-gray-600 text-sm mb-3">Cal Newport</p>
+                        <p class="text-gray-500 text-sm mb-4">Cómo enfocar tu mente en un mundo distraído...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 52</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 2 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-purple-500 to-pink-600" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradDev2)"/>
+                            <text x="100" y="120" text-anchor="middle" fill="white" font-size="10" font-weight="bold">NO CREAS TODO</text>
+                            <text x="100" y="140" text-anchor="middle" fill="white" font-size="10" font-weight="bold">LO QUE PIENSAS</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="9">Joseph Nguyen</text>
+                            <defs>
+                                <linearGradient id="gradDev2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#8b5cf6"/>
+                                    <stop offset="100%" style="stop-color:#ec4899"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #2 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">No Creas Todo lo que Piensas</h3>
+                        <p class="text-gray-600 text-sm mb-3">Joseph Nguyen</p>
+                        <p class="text-gray-500 text-sm mb-4">Libérate de los pensamientos negativos...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 50</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 3 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-rose-400 to-pink-500" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradDev3)"/>
+                            <text x="100" y="120" text-anchor="middle" fill="white" font-size="10" font-weight="bold">EL ARTE DE</text>
+                            <text x="100" y="140" text-anchor="middle" fill="white" font-size="10" font-weight="bold">SER ESA CHICA</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="9">Sophia Amoruso</text>
+                            <defs>
+                                <linearGradient id="gradDev3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#fb7185"/>
+                                    <stop offset="100%" style="stop-color:#ec4899"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #3 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">El Arte de Ser Esa Chica</h3>
+                        <p class="text-gray-600 text-sm mb-3">Sophia Amoruso</p>
+                        <p class="text-gray-500 text-sm mb-4">Conviértete en la mejor versión de ti misma...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 50</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 4 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-gray-600 to-gray-800" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradDev4)"/>
+                            <text x="100" y="120" text-anchor="middle" fill="white" font-size="9" font-weight="bold">EL HOMBRE EN</text>
+                            <text x="100" y="140" text-anchor="middle" fill="white" font-size="9" font-weight="bold">BUSCA DE</text>
+                            <text x="100" y="160" text-anchor="middle" fill="white" font-size="9" font-weight="bold">SENTIDO</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="8">Viktor Frankl</text>
+                            <defs>
+                                <linearGradient id="gradDev4" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#4b5563"/>
+                                    <stop offset="100%" style="stop-color:#1f2937"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #4 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">El Hombre en Busca de Sentido</h3>
+                        <p class="text-gray-600 text-sm mb-3">Viktor Frankl</p>
+                        <p class="text-gray-500 text-sm mb-4">Un testimonio de esperanza desde los campos de concentración...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 43</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Finanzas -->
+        <section id="seccion-finanzas" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">💰 Finanzas Personales</h2>
+                <p class="text-gray-600">Domina tus finanzas y construye riqueza</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Libro 1 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-green-500 to-emerald-600" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradFin1)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">PADRE RICO</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">PADRE POBRE</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Robert Kiyosaki</text>
+                            <defs>
+                                <linearGradient id="gradFin1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#22c55e"/>
+                                    <stop offset="100%" style="stop-color:#059669"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #1 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Padre Rico, Padre Pobre</h3>
+                        <p class="text-gray-600 text-sm mb-3">Robert Kiyosaki</p>
+                        <p class="text-gray-500 text-sm mb-4">Lo que los ricos enseñan a sus hijos sobre el dinero...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">$32.99</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 2 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-yellow-500 to-orange-600" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradFin2)"/>
+                            <text x="100" y="140" text-anchor="middle" fill="white" font-size="12" font-weight="bold">EL INVERSOR</text>
+                            <text x="100" y="160" text-anchor="middle" fill="white" font-size="12" font-weight="bold">INTELIGENTE</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Benjamin Graham</text>
+                            <defs>
+                                <linearGradient id="gradFin2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#eab308"/>
+                                    <stop offset="100%" style="stop-color:#ea580c"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #2 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">El Inversor Inteligente</h3>
+                        <p class="text-gray-600 text-sm mb-3">Benjamin Graham</p>
+                        <p class="text-gray-500 text-sm mb-4">La guía definitiva para invertir con éxito...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">$45.50</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 3 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-blue-600 to-indigo-700" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradFin3)"/>
+                            <text x="100" y="140" text-anchor="middle" fill="white" font-size="12" font-weight="bold">EL MILLONARIO</text>
+                            <text x="100" y="160" text-anchor="middle" fill="white" font-size="12" font-weight="bold">DE AL LADO</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">T. Stanley</text>
+                            <defs>
+                                <linearGradient id="gradFin3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#2563eb"/>
+                                    <stop offset="100%" style="stop-color:#4338ca"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #3 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">El Millonario de al Lado</h3>
+                        <p class="text-gray-600 text-sm mb-3">Thomas J. Stanley</p>
+                        <p class="text-gray-500 text-sm mb-4">Los secretos sorprendentes de los ricos de América...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">$38.75</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 4 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-purple-500 to-pink-600" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradFin4)"/>
+                            <text x="100" y="140" text-anchor="middle" fill="white" font-size="12" font-weight="bold">YO TE ENSEÑARÉ</text>
+                            <text x="100" y="160" text-anchor="middle" fill="white" font-size="12" font-weight="bold">A SER RICO</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Ramit Sethi</text>
+                            <defs>
+                                <linearGradient id="gradFin4" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#8b5cf6"/>
+                                    <stop offset="100%" style="stop-color:#db2777"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #4 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Yo Te Enseñaré a Ser Rico</h3>
+                        <p class="text-gray-600 text-sm mb-3">Ramit Sethi</p>
+                        <p class="text-gray-500 text-sm mb-4">Un programa de 6 semanas para dominar tus finanzas...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">$34.99</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Negocios -->
+        <section id="seccion-negocios" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">💼 Negocios y Emprendimiento</h2>
+                <p class="text-gray-600">Estrategias para el éxito empresarial</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Libro 1 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-slate-600 to-slate-800" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradNeg1)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">DIARIO DE</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">UN CEO</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Steven Bartlett</text>
+                            <defs>
+                                <linearGradient id="gradNeg1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#475569"/>
+                                    <stop offset="100%" style="stop-color:#1e293b"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #1 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Diario de un CEO</h3>
+                        <p class="text-gray-600 text-sm mb-3">Steven Bartlett</p>
+                        <p class="text-gray-500 text-sm mb-4">Las 33 leyes para liderar y vivir una vida extraordinaria...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 49</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 2 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-red-600 to-black" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradNeg2)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">48 LEYES</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">DEL PODER</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Robert Greene</text>
+                            <defs>
+                                <linearGradient id="gradNeg2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#dc2626"/>
+                                    <stop offset="100%" style="stop-color:#000000"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #2 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">48 Leyes del Poder</h3>
+                        <p class="text-gray-600 text-sm mb-3">Robert Greene</p>
+                        <p class="text-gray-500 text-sm mb-4">Las estrategias del poder utilizadas por los más exitosos...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 100</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Código Civil -->
+        <section id="seccion-civil" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">⚖️ Derecho</h2>
+                <p class="text-gray-600">Textos fundamentales del derecho civil</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Libro 1 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-amber-600 to-amber-800" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradCiv1)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">CÓDIGO CIVIL</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">COMENTADO</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">2024 Edition</text>
+                            <defs>
+                                <linearGradient id="gradCiv1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#d97706"/>
+                                    <stop offset="100%" style="stop-color:#92400e"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #1 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Código Civil Comentado</h3>
+                        <p class="text-gray-600 text-sm mb-3">Editorial Jurídica</p>
+                        <p class="text-gray-500 text-sm mb-4">Edición actualizada con comentarios y jurisprudencia...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">$89.99</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 2 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-stone-600 to-stone-800" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradCiv2)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="10" font-weight="bold">DERECHO DE</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="10" font-weight="bold">OBLIGACIONES</text>
+                            <text x="100" y="170" text-anchor="middle" fill="white" font-size="10" font-weight="bold">Y CONTRATOS</text>
+                            <text x="100" y="190" text-anchor="middle" fill="white" font-size="9">Manuel García</text>
+                            <defs>
+                                <linearGradient id="gradCiv2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#57534e"/>
+                                    <stop offset="100%" style="stop-color:#1c1917"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #2 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Derecho de Obligaciones y Contratos</h3>
+                        <p class="text-gray-600 text-sm mb-3">Dr. Manuel García</p>
+                        <p class="text-gray-500 text-sm mb-4">Tratado completo sobre obligaciones civiles...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">$75.50</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 3 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-emerald-700 to-emerald-900" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradCiv3)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">DERECHO</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">DE FAMILIA</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Ana López</text>
+                            <defs>
+                                <linearGradient id="gradCiv3" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#047857"/>
+                                    <stop offset="100%" style="stop-color:#064e3b"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #3 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Derecho de Familia</h3>
+                        <p class="text-gray-600 text-sm mb-3">Dra. Ana López</p>
+                        <p class="text-gray-500 text-sm mb-4">Matrimonio, divorcio, filiación y patria potestad...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">$68.75</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libro 4 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-blue-800 to-blue-900" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradCiv4)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">DERECHOS</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">REALES</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Carlos Ruiz</text>
+                            <defs>
+                                <linearGradient id="gradCiv4" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#1e40af"/>
+                                    <stop offset="100%" style="stop-color:#1e3a8a"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #4 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Derechos Reales</h3>
+                        <p class="text-gray-600 text-sm mb-3">Dr. Carlos Ruiz</p>
+                        <p class="text-gray-500 text-sm mb-4">Propiedad, usufructo, servidumbres y garantías reales...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">$82.25</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Medicina -->
+        <section id="seccion-medicina" class="section-content hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">🏥 Medicina</h2>
+                <p class="text-gray-600">Manuales y guías médicas especializadas</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- Libro 1 -->
+                <div class="book-card bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="relative">
+                        <svg class="w-full h-64 bg-gradient-to-br from-red-500 to-red-700" viewBox="0 0 200 300">
+                            <rect width="200" height="300" fill="url(#gradMed1)"/>
+                            <text x="100" y="130" text-anchor="middle" fill="white" font-size="12" font-weight="bold">MANUAL</text>
+                            <text x="100" y="150" text-anchor="middle" fill="white" font-size="12" font-weight="bold">DESFIBRILADOR</text>
+                            <text x="100" y="180" text-anchor="middle" fill="white" font-size="10">Manual Médico</text>
+                            <defs>
+                                <linearGradient id="gradMed1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#ef4444"/>
+                                    <stop offset="100%" style="stop-color:#b91c1c"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="bestseller-badge absolute top-2 right-2 text-white px-2 py-1 rounded-full text-xs font-bold">
+                            #1 Bestseller
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-lg text-gray-800 mb-2">Desfibrilador</h3>
+                        <p class="text-gray-600 text-sm mb-3">Manual Médico</p>
+                        <p class="text-gray-500 text-sm mb-4">Guía completa para el uso de desfibriladores en emergencias...</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-indigo-600">S/ 50</span>
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors duration-200">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12 mt-16">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Ralip Digital</h3>
+                    <p class="text-gray-300">Tu fuente confiable de conocimiento con los mejores libros organizados por categorías.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contacto</h3>
+                    <p class="text-gray-300">📧 info@ralip.com</p>
+                    <p class="text-gray-300">📞 +1 (555) 123-4567</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Horarios</h3>
+                    <p class="text-gray-300">Lun - Vie: 8:00 AM - 8:00 PM</p>
+                    <p class="text-gray-300">Sáb - Dom: 9:00 AM - 6:00 PM</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <p class="text-gray-400">&copy; 2024 Ralip Digital. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Base de datos de libros para búsqueda
+        const librosDB = [
+            // Desarrollo Personal
+            { titulo: "Céntrate de Newport", autor: "Cal Newport", categoria: "desarrollo", seccion: "🌱 Desarrollo Personal" },
+            { titulo: "No Creas Todo lo que Piensas", autor: "Joseph Nguyen", categoria: "desarrollo", seccion: "🌱 Desarrollo Personal" },
+            { titulo: "El Arte de Ser Esa Chica", autor: "Sophia Amoruso", categoria: "desarrollo", seccion: "🌱 Desarrollo Personal" },
+            { titulo: "El Hombre en Busca de Sentido", autor: "Viktor Frankl", categoria: "desarrollo", seccion: "🌱 Desarrollo Personal" },
+            
+            // Negocios
+            { titulo: "Diario de un CEO", autor: "Steven Bartlett", categoria: "negocios", seccion: "💼 Negocios" },
+            { titulo: "48 Leyes del Poder", autor: "Robert Greene", categoria: "negocios", seccion: "💼 Negocios" },
+            
+            // Novelas
+            { titulo: "Nacida en 1982", autor: "Varios Autores", categoria: "novelas", seccion: "📚 Novelas" },
+            { titulo: "Cadáver Exquisito", autor: "Agustina Bazterrica", categoria: "novelas", seccion: "📚 Novelas" },
+            
+            // Medicina
+            { titulo: "Desfibrilador", autor: "Manual Médico", categoria: "medicina", seccion: "🏥 Medicina" }
+        ];
+
+        // Función de búsqueda
+        function buscarLibros() {
+            const termino = document.getElementById('buscador').value.toLowerCase().trim();
+            const limpiarBtn = document.getElementById('limpiar-btn');
+            const resultadosDiv = document.getElementById('resultados-busqueda');
+            const contadorSpan = document.getElementById('contador-resultados');
+
+            // Mostrar/ocultar botón de limpiar
+            if (termino.length > 0) {
+                limpiarBtn.classList.remove('hidden');
+            } else {
+                limpiarBtn.classList.add('hidden');
+                resultadosDiv.classList.add('hidden');
+                mostrarTodasLasSecciones();
+                return;
+            }
+
+            // Buscar coincidencias
+            const resultados = librosDB.filter(libro => 
+                libro.titulo.toLowerCase().includes(termino) ||
+                libro.autor.toLowerCase().includes(termino) ||
+                libro.seccion.toLowerCase().includes(termino)
+            );
+
+            // Mostrar resultados
+            if (resultados.length > 0) {
+                contadorSpan.textContent = `${resultados.length} libro${resultados.length > 1 ? 's' : ''} encontrado${resultados.length > 1 ? 's' : ''}`;
+                resultadosDiv.classList.remove('hidden');
+                
+                // Resaltar libros encontrados
+                resaltarLibrosEncontrados(resultados);
+            } else {
+                contadorSpan.textContent = 'No se encontraron libros';
+                resultadosDiv.classList.remove('hidden');
+                ocultarTodosLosLibros();
+            }
+        }
+
+        // Función para resaltar libros encontrados
+        function resaltarLibrosEncontrados(resultados) {
+            // Primero ocultar todos los libros
+            ocultarTodosLosLibros();
+
+            // Mostrar solo los libros encontrados
+            resultados.forEach(libro => {
+                const cards = document.querySelectorAll('.book-card');
+                cards.forEach(card => {
+                    const titulo = card.querySelector('h3').textContent;
+                    const autor = card.querySelector('.text-gray-600').textContent;
+                    
+                    if (titulo === libro.titulo && autor === libro.autor) {
+                        card.style.display = 'block';
+                        card.classList.add('highlight-result');
+                        
+                        // Mostrar la sección correspondiente
+                        const seccionId = 'seccion-' + libro.categoria;
+                        document.getElementById(seccionId).classList.remove('hidden');
+                    }
+                });
+            });
+        }
+
+        // Función para ocultar todos los libros
+        function ocultarTodosLosLibros() {
+            const cards = document.querySelectorAll('.book-card');
+            cards.forEach(card => {
+                card.style.display = 'none';
+                card.classList.remove('highlight-result');
+            });
+            
+            // Ocultar todas las secciones
+            const secciones = document.querySelectorAll('.section-content');
+            secciones.forEach(s => s.classList.add('hidden'));
+        }
+
+        // Función para mostrar todas las secciones
+        function mostrarTodasLasSecciones() {
+            const cards = document.querySelectorAll('.book-card');
+            cards.forEach(card => {
+                card.style.display = 'block';
+                card.classList.remove('highlight-result');
+            });
+            
+            // Mostrar solo la sección activa
+            const botonActivo = document.querySelector('.section-btn.bg-indigo-600');
+            if (botonActivo) {
+                const seccionTexto = botonActivo.textContent.trim();
+                let seccionId = 'seccion-novelas'; // default
+                
+                if (seccionTexto.includes('Desarrollo')) seccionId = 'seccion-desarrollo';
+                else if (seccionTexto.includes('Finanzas')) seccionId = 'seccion-finanzas';
+                else if (seccionTexto.includes('Negocios')) seccionId = 'seccion-negocios';
+                else if (seccionTexto.includes('Derecho')) seccionId = 'seccion-civil';
+                else if (seccionTexto.includes('Medicina')) seccionId = 'seccion-medicina';
+                
+                document.getElementById(seccionId).classList.remove('hidden');
+            }
+        }
+
+        // Función para limpiar búsqueda
+        function limpiarBusqueda() {
+            document.getElementById('buscador').value = '';
+            document.getElementById('limpiar-btn').classList.add('hidden');
+            document.getElementById('resultados-busqueda').classList.add('hidden');
+            mostrarTodasLasSecciones();
+        }
+
+        // Función para mostrar secciones
+        function mostrarSeccion(seccion) {
+            // Limpiar búsqueda si está activa
+            if (document.getElementById('buscador').value.trim() !== '') {
+                limpiarBusqueda();
+            }
+
+            // Ocultar todas las secciones
+            const secciones = document.querySelectorAll('.section-content');
+            secciones.forEach(s => s.classList.add('hidden'));
+
+            // Mostrar la sección seleccionada
+            document.getElementById('seccion-' + seccion).classList.remove('hidden');
+            document.getElementById('seccion-' + seccion).classList.add('fade-in');
+
+            // Actualizar botones de navegación
+            const botones = document.querySelectorAll('.section-btn');
+            botones.forEach(btn => {
+                btn.className = 'section-btn whitespace-nowrap px-4 py-2 rounded-full font-medium transition-all duration-300 text-gray-600 hover:bg-gray-100';
+            });
+
+            // Activar botón seleccionado
+            event.target.className = 'section-btn whitespace-nowrap px-4 py-2 rounded-full font-medium transition-all duration-300 bg-indigo-600 text-white';
+        }
+
+        // Animación de entrada para las tarjetas
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.book-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('fade-in');
+                }, index * 100);
+            });
+        });
+
+        // Efecto de hover mejorado para las tarjetas
+        document.querySelectorAll('.book-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98fb382dc288cdc9',t:'MTc2MDY1NjEyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
